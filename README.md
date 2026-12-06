@@ -15,27 +15,3 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
-
-    <application
-        android:label="@string/app_name"
-        android:name="${applicationName}"
-        android:icon="@drawable/daily_expense_launcher"
-        android:roundIcon="@drawable/daily_expense_launcher">
-
-        val flutterApkDirectory = layout.buildDirectory.dir("outputs/flutter-apk")
-val namedReleaseApk =
-    "DailyExpenseTracker-${android.defaultConfig.versionName ?: "1.0.0"}.apk"
-
-tasks.configureEach {
-    if (name == "assembleRelease") {
-        doLast {
-            val standardApk = flutterApkDirectory.get().file("app-release.apk").asFile
-            if (standardApk.isFile) {
-                standardApk.copyTo(
-                    target = standardApk.resolveSibling(namedReleaseApk),
-                    overwrite = true,
-                )
-            }
-        }
-    }
-}
