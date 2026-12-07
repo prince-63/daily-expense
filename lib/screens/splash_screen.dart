@@ -106,20 +106,7 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 132,
-                            height: 132,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.black,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: const Center(
-                              child: DailyExpenseLogo(iconSize: 80),
-                            ),
-                          ),
+                          const DailyExpenseLogo(iconSize: 120),
                           const SizedBox(height: 32),
                           const Text(
                             'Daily Expense',
