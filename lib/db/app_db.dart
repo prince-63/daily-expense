@@ -222,6 +222,24 @@ class AppDatabase {
     ''');
   }
 
+  static Future<int> deleteDailyExpenses(Iterable<int> ids) async {
+    final expenseIds = ids.toSet().toList(growable: false);
+    if (expenseIds.isEmpty) return 0;
+
+    final db = await database;
+    return db.transaction((transaction) async {
+      var deletedCount = 0;
+      for (final id in expenseIds) {
+        deletedCount += await transaction.delete(
+          'daily_expenses',
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+      }
+      return deletedCount;
+    });
+  }
+
   static Future<void> clearAllData() async {
     final db = await database;
     await db.transaction((transaction) async {

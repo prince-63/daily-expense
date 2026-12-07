@@ -3,12 +3,15 @@ import 'package:expense_tracker/components/ui/drop_down.dart';
 import 'package:expense_tracker/components/ui/text_form.dart';
 import 'package:expense_tracker/components/ui_config/app_button_config.dart';
 import 'package:expense_tracker/db/app_db.dart';
+import 'package:expense_tracker/model/daily_expense.dart';
 import 'package:expense_tracker/model/expense_category.dart';
 import 'package:expense_tracker/model/payment_method.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddExpenseDialog extends StatefulWidget {
-  const AddExpenseDialog({super.key});
+  const AddExpenseDialog({this.expense, super.key});
+
+  final DailyExpense? expense;
 
   @override
   State<AddExpenseDialog> createState() => _AddExpenseDialogState();
@@ -16,8 +19,8 @@ class AddExpenseDialog extends StatefulWidget {
 
 class _AddExpenseDialogState extends State<AddExpenseDialog> {
   final _formKey = GlobalKey<FormState>();
-  final _priceController = TextEditingController();
-  final _noteController = TextEditingController();
+  late final TextEditingController _priceController;
+  late final TextEditingController _noteController;
   late Future<_ExpenseOptions> _optionsFuture;
   int? _paymentMethodId;
   int? _categoryId;
@@ -26,6 +29,12 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
   @override
   void initState() {
     super.initState();
+    final expense = widget.expense;
+    _priceController = TextEditingController(
+      text: expense?.price.toStringAsFixed(2) ?? '',
+    );
+    _noteController = TextEditingController(text: expense?.note ?? '');
+    _transactionDate = expense?.transactionDate ?? DateTime.now();
     _optionsFuture = _loadOptions();
   }
 
@@ -36,11 +45,17 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
     ]);
     final paymentMethods = results[0]
         .map(PaymentMethod.fromMap)
-        .where((method) => method.isActive)
+        .where(
+          (method) =>
+              method.isActive || method.name == widget.expense?.paymentMethod,
+        )
         .toList(growable: false);
     final categories = results[1]
         .map(ExpenseCategory.fromMap)
-        .where((category) => category.isActive)
+        .where(
+          (category) =>
+              category.isActive || category.name == widget.expense?.category,
+        )
         .toList(growable: false);
     return _ExpenseOptions(
       paymentMethods: paymentMethods,
@@ -80,8 +95,10 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
     final selectedDate = await showDatePicker(
       context: context,
       initialDate: _transactionDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: _transactionDate.isAfter(DateTime.now())
+          ? _transactionDate
+          : DateTime.now(),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
           colorScheme: const ColorScheme.light(
@@ -104,8 +121,8 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const AppText(
-        'Add expense',
+      title: AppText(
+        widget.expense == null ? 'Add expense' : 'Edit expense',
         size: AppTextSize.large,
         fontWeight: FontWeight.w700,
       ),
@@ -136,8 +153,18 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
               size: AppTextSize.medium,
             );
           }
-          _paymentMethodId ??= options.paymentMethods.first.id;
-          _categoryId ??= options.categories.first.id;
+          _paymentMethodId ??= options.paymentMethods
+              .firstWhere(
+                (method) => method.name == widget.expense?.paymentMethod,
+                orElse: () => options.paymentMethods.first,
+              )
+              .id;
+          _categoryId ??= options.categories
+              .firstWhere(
+                (category) => category.name == widget.expense?.category,
+                orElse: () => options.categories.first,
+              )
+              .id;
 
           return Form(
             key: _formKey,
@@ -244,7 +271,7 @@ class _AddExpenseDialogState extends State<AddExpenseDialog> {
                 options.paymentMethods.isNotEmpty &&
                 options.categories.isNotEmpty;
             return AppButtonConfig.getPrimaryButton(
-              label: 'Save expense',
+              label: widget.expense == null ? 'Save expense' : 'Update expense',
               onPressed: canSubmit ? () => _submit(options) : null,
             );
           },

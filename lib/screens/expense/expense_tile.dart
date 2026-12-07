@@ -3,9 +3,20 @@ import 'package:expense_tracker/model/daily_expense.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ExpenseTile extends StatelessWidget {
-  const ExpenseTile({super.key, required this.expense});
+  const ExpenseTile({
+    super.key,
+    required this.expense,
+    this.isSelected = false,
+    this.isSelectionMode = false,
+    this.onTap,
+    this.onLongPress,
+  });
 
   final DailyExpense expense;
+  final bool isSelected;
+  final bool isSelectionMode;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -14,13 +25,14 @@ class ExpenseTile extends StatelessWidget {
         '${date.day.toString().padLeft(2, '0')} '
         '${_monthName(date.month)} ${date.year}';
 
-    return Container(
+    final borderRadius = BorderRadius.circular(16);
+    final tile = Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.black),
-        borderRadius: BorderRadius.circular(16),
+        color: isSelected ? Colors.black.withValues(alpha: 0.06) : Colors.white,
+        border: Border.all(color: Colors.black, width: isSelected ? 2 : 1),
+        borderRadius: borderRadius,
       ),
       child: Row(
         children: [
@@ -31,8 +43,12 @@ class ExpenseTile extends StatelessWidget {
               color: Colors.black,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
-              Icons.receipt_long_outlined,
+            child: Icon(
+              isSelectionMode
+                  ? isSelected
+                        ? Icons.check_rounded
+                        : Icons.receipt_long_outlined
+                  : Icons.receipt_long_outlined,
               color: Colors.white,
             ),
           ),
@@ -65,12 +81,31 @@ class ExpenseTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
+          if (isSelectionMode)
+            Icon(
+              isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+              color: Colors.black,
+            )
+          else if (onTap != null)
+            const Icon(Icons.edit_outlined, size: 18, color: Colors.black54),
+          if (isSelectionMode || onTap != null) const SizedBox(width: 8),
           AppText(
             expense.price.toStringAsFixed(2),
             size: AppTextSize.medium,
             fontWeight: FontWeight.w700,
           ),
         ],
+      ),
+    );
+    if (onTap == null && onLongPress == null) return tile;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        borderRadius: borderRadius,
+        child: tile,
       ),
     );
   }
