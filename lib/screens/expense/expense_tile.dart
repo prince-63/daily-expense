@@ -58,7 +58,7 @@ class ExpenseTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppText(
-                  expense.category,
+                  expense.note ?? 'No note',
                   size: AppTextSize.medium,
                   fontWeight: FontWeight.w700,
                   maxLines: 1,
@@ -66,11 +66,7 @@ class ExpenseTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 AppText(
-                  [
-                    expense.paymentMethod,
-                    if (expense.note != null && expense.note!.isNotEmpty)
-                      expense.note!,
-                  ].join(' · '),
+                  '${expense.paymentMethod} · ${expense.category}',
                   size: AppTextSize.small,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
