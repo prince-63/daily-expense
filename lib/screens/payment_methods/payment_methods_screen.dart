@@ -6,6 +6,8 @@ import 'package:expense_tracker/model/payment_method.dart';
 import 'package:expense_tracker/screens/payment_methods/empty_payment_method.dart';
 import 'package:expense_tracker/screens/payment_methods/payment_method_dialog.dart';
 import 'package:expense_tracker/screens/payment_methods/payment_method_tile.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_logs/flutter_logs.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -111,7 +113,26 @@ class _PaymentMethodsScreenState extends State<PaymentMethodsScreen> {
       }
     } on DatabaseException catch (error) {
       if (mounted) {
-        _showMessage('Could not delete payment method: $error');
+        if (!kIsWeb &&
+            (defaultTargetPlatform == TargetPlatform.android ||
+                defaultTargetPlatform == TargetPlatform.iOS)) {
+          try {
+            await FlutterLogs.logThis(
+              tag: 'PaymentMethodsScreen',
+              subTag: 'deletePaymentMethod',
+              logMessage: 'DatabaseException',
+              exception: error,
+              level: LogLevel.ERROR,
+            );
+          } catch (loggingError) {
+            debugPrint('Error logging DatabaseException: $loggingError');
+          }
+        } else {
+          debugPrint('DatabaseException while deleting payment method: $error');
+        }
+        _showMessage(
+          'Pls delete all associated expenses before deleting this payment method!',
+        );
       }
     } finally {
       if (mounted) {

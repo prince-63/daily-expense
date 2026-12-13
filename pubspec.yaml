@@ -43,6 +43,7 @@ dependencies:
   excel: ^4.0.6
   file_picker: ^13.4.1
   file_saver: ^0.7.0
+  flutter_logs: ^2.2.8
 
 dev_dependencies:
   flutter_test:

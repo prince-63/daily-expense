@@ -6,6 +6,8 @@ import 'package:expense_tracker/model/expense_category.dart';
 import 'package:expense_tracker/screens/expense_categories/empty_expense_categories.dart';
 import 'package:expense_tracker/screens/expense_categories/expense_category_dialog.dart';
 import 'package:expense_tracker/screens/expense_categories/expense_category_tile.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_logs/flutter_logs.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -13,7 +15,8 @@ class ExpenseCategoriesScreen extends StatefulWidget {
   const ExpenseCategoriesScreen({super.key});
 
   @override
-  State<ExpenseCategoriesScreen> createState() => _ExpenseCategoriesScreenState();
+  State<ExpenseCategoriesScreen> createState() =>
+      _ExpenseCategoriesScreenState();
 }
 
 class _ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
@@ -111,7 +114,26 @@ class _ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
       }
     } on DatabaseException catch (error) {
       if (mounted) {
-        _showMessage('Could not delete category: $error');
+        if (!kIsWeb &&
+            (defaultTargetPlatform == TargetPlatform.android ||
+                defaultTargetPlatform == TargetPlatform.iOS)) {
+          try {
+            await FlutterLogs.logThis(
+              tag: 'PaymentMethodsScreen',
+              subTag: 'deletePaymentMethod',
+              logMessage: 'DatabaseException',
+              exception: error,
+              level: LogLevel.ERROR,
+            );
+          } catch (loggingError) {
+            debugPrint('Error logging DatabaseException: $loggingError');
+          }
+        } else {
+          debugPrint('DatabaseException while deleting payment method: $error');
+        }
+        _showMessage(
+          'Pls delete all associated expenses before deleting this payment method!',
+        );
       }
     } finally {
       if (mounted) {
@@ -150,7 +172,10 @@ class _ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AppText('Organize your spending', size: AppTextSize.small),
+                      AppText(
+                        'Organize your spending',
+                        size: AppTextSize.small,
+                      ),
                       SizedBox(height: 4),
                       AppText(
                         'Categories',
@@ -185,8 +210,7 @@ class _ExpenseCategoriesScreenState extends State<ExpenseCategoriesScreen> {
                   );
                 }
 
-                final categories =
-                    snapshot.data ?? const <ExpenseCategory>[];
+                final categories = snapshot.data ?? const <ExpenseCategory>[];
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
                   children: [
