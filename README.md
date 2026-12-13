@@ -1,17 +1,34 @@
-# expense_tracker
+### Daily Expense Tracker
 
-A new Flutter project.
+Keep everyday spending organized with **Daily Expense Tracker**, a Flutter app
+for recording expenses, managing categories and payment methods, and reviewing
+spending at a glance.
 
-## Getting Started
+#### Features
 
-This project is a starting point for a Flutter application.
+- Record, edit, and delete expenses with an amount, date, category, payment
+  method, and optional note.
+- Review today's, monthly, and all-time totals from the dashboard.
+- See a seven-day spending chart and monthly category breakdown.
+- Create and manage expense categories and payment methods.
+- Import and export expense data using Excel (`.xlsx`) workbooks.
+- Store expense data locally in an SQLite database.
 
-A few resources to get you started if this is your first Flutter project:
+#### Application Screenshots
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+|  |  |  |
+|:---:|:---:|:---:|
+| <img src="docs/images/splash_screen.png" alt="Welcome screen" width="220"> | <img src="docs/images/dashboard.png" alt="Dashboard" width="220"> | <img src="docs/images/expense_screen.png" alt="Expense list" width="220"> |
+| <img src="docs/images/expense_add.png" alt="Add expense" width="220"> | <img src="docs/images/expense_update.png" alt="Edit expense" width="220"> | <img src="docs/images/category_screen.png" alt="Expense categories" width="220"> | 
+| <img src="docs/images/category_add.png" alt="Add category" width="220"> | <img src="docs/images/payment_screen.png" alt="Payment methods" width="220"> | <img src="docs/images/payment_add.png" alt="Add payment method" width="220"> |
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Download for Android
+
+Download the APK below, open it on your Android device, and follow the prompts
+to install.
+
+<p align="center">
+  <a href="docs/apk/app-release.apk">
+    <img src="https://img.shields.io/badge/Download-Android%20APK-2E7D32?style=for-the-badge&logo=android&logoColor=white" alt="Download the Android APK">
+  </a>
+</p>
