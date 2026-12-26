@@ -14,8 +14,9 @@ class DashboardOverview {
 
   factory DashboardOverview.fromExpenses(
     List<DailyExpense> expenses,
-    DateTime now,
-  ) {
+    DateTime now, {
+    int weekOffset = 0,
+  }) {
     final todayExpenses = expenses
         .where((expense) => _isSameDay(expense.transactionDate, now))
         .toList(growable: false);
@@ -27,8 +28,9 @@ class DashboardOverview {
         )
         .toList(growable: false);
 
+    final today = DateTime(now.year, now.month, now.day);
     final weekDays = List.generate(7, (index) {
-      final date = DateTime(now.year, now.month, now.day - 6 + index);
+      final date = today.add(Duration(days: weekOffset * 7 - 6 + index));
       final total = expenses
           .where((expense) => _isSameDay(expense.transactionDate, date))
           .fold<double>(0, (sum, expense) => sum + expense.price);

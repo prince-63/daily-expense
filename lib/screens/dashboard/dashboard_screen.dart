@@ -3,6 +3,7 @@ import 'package:expense_tracker/components/logo.dart';
 import 'package:expense_tracker/components/ui/app_text.dart';
 import 'package:expense_tracker/db/app_db.dart';
 import 'package:expense_tracker/model/daily_expense.dart';
+import 'package:expense_tracker/model/daily_spending.dart';
 import 'package:expense_tracker/services/expense_data_transfer.dart';
 import 'package:expense_tracker/screens/dashboard/category_spending_tile.dart';
 import 'package:expense_tracker/screens/dashboard/dashboard_overview.dart';
@@ -30,6 +31,7 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   late Future<List<DailyExpense>> _expensesFuture;
   bool _isProcessingData = false;
+  int _selectedWeekOffset = 0;
 
   @override
   void initState() {
@@ -150,6 +152,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  String _weekTitle(List<DailySpending> days, int weekOffset) {
+    if (weekOffset == 0 || days.isEmpty) return 'Last 7 days';
+
+    final first = days.first.date;
+    final last = days.last.date;
+    String formatDate(DateTime date) =>
+        '${date.month}/${date.day}/${date.year}';
+
+    return '${formatDate(first)} - ${formatDate(last)}';
+  }
+
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -190,6 +203,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           final overview = DashboardOverview.fromExpenses(
             expenses,
             DateTime.now(),
+            weekOffset: _selectedWeekOffset,
           );
           return RefreshIndicator(
             color: Colors.black,
@@ -285,9 +299,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
                 const SizedBox(height: 28),
-                SectionHeading(
-                  title: 'Last 7 days',
-                  trailing: formatMoney(overview.weekTotal),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppText(
+                        _weekTitle(
+                          overview.weeklySpending,
+                          _selectedWeekOffset,
+                        ),
+                        size: AppTextSize.large,
+                        fontWeight: FontWeight.w700,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    AppText(
+                      formatMoney(overview.weekTotal),
+                      size: AppTextSize.small,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    IconButton(
+                      tooltip: 'Previous 7 days',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () {
+                        setState(() => _selectedWeekOffset--);
+                      },
+                      icon: const Icon(Icons.chevron_left),
+                    ),
+                    IconButton(
+                      tooltip: 'Next 7 days',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _selectedWeekOffset < 0
+                          ? () {
+                              setState(() => _selectedWeekOffset++);
+                            }
+                          : null,
+                      icon: const Icon(Icons.chevron_right),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
                 WeeklySpendingChart(days: overview.weeklySpending),
